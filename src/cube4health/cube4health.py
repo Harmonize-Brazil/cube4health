@@ -38,6 +38,8 @@ class Cube4Health:
             click_msg.append(value)
         
         self.args = click_msg
+        # Arguments not consumed by click (forwarded to the module parser)
+        self.extra_args = list(ctx.args)
         
         
     def run(self,module=None):
@@ -45,5 +47,8 @@ class Cube4Health:
             raise ValueError('Module name is required!')
         elif module == 'eddpr':
             eddpr.main(self.args)
+        elif module == 'eclimpr':
+            from .eclimpr import cli as eclimpr_cli
+            eclimpr_cli.main(self.args, self.extra_args)    
         else:
             raise ValueError('CLI entry point not implemented yet for {}!'.format(module))
