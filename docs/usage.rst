@@ -66,3 +66,104 @@ This is an example of using the ``eddpr`` module to process and publish data at 
     cube4health run --module eddpr  --server_type localhost --root_path /home/user/Desktop/HARMONIZE-Br_Project/src/FieldWorkCampaigns --data_path_output /home/user/Docker-Compose/geoserver/data  --publish_data True
 
 **Obs.:** the of processing drone data is based on the `Harmonize protocol <https://docs.google.com/document/d/1pZ_yBBRXJBnyq6wTk4bMXDYmdHe-aP1BHejxg4-wc4U/edit?usp=sharing>`_  that shows how to provide images and auxiliary information from fieldwork campaigns available in the folder especified through the  ``--root_path`` option. The creation of images or mosaics collections depends on templates files in JSON format for each device (e.g. Phantom 3 Advanced, Mavic 3M, Mavic 3 Enterprise), type (scene, mosaic or thermal) and flight height. 
+
+
+
+Climate indicators with the ``eclimpr`` module
+----------------------------------------------
+
+The ``eclimpr`` module is organized in subcommands, one for each stage of the workflow. Use ``-h`` to list them, and ``<subcommand> -h`` to see the parameters of each one::
+
+    cube4health run --module eclimpr -h
+
+    usage: run --module eclimpr [-h] <subcommand> ... 
+
+    Download, process and publish climate indicators (ERA5-Land and CPTEC/INPE) aggregated by epidemiological week or month.
+
+    positional arguments: 
+    <subcommand> 
+        download-era5land  Download ERA5-Land daily statistics through the CDS API
+        download-cptec     Download SAMeT (temperature) or MERGE (precipitation) from CPTEC/INPE
+        download-zenodo    Download NetCDF files from a Zenodo record
+        process-shapefile  Standardize a study-area shapefile
+        process-indicator  Process a climate indicator by epidemiological week or month
+        publish-db         Insert vector indicators (GeoJSON) into PostgreSQL/PostGIS
+        publish-geoserver  Publish vector indicators (PostGIS table) on GeoServer
+        publish-stac       Create the STAC collection for vector or raster indicators
+
+    options:
+    -h, --help           show this help message and exit
+
+
+    
+
+Available subcommands: ``download-era5land``, ``download-cptec``, ``download-zenodo``, ``shapefile``, ``process-indicator``, ``publish-db``, ``publish-geoserver`` and ``publish-stac``.
+
+    cube4health run --module eclimpr process-indicator -h
+
+Download daily aggregated ERA5-Land indicators for Latin America, produced by `Raphael Saldanha <https://rfsaldanha.github.io/data-projects/era5land-daily-latin-america.html>`_ for one variable from Zenodo.::
+
+    cube4health run --module eclimpr download-zenodo -h
+
+    cube4health run --module eclimpr download-zenodo \
+    --output_dir /user/Download/data_era5 \
+    --folder_name temperature \
+    --file_list 2m_temperature_2024-09-01_2024-09-30_day_mean.nc \
+                2m_temperature_2024-10-01_2024-10-31_day_mean.nc \
+                2m_temperature_2024-11-01_2024-11-30_day_mean.nc \
+                2m_temperature_2024-12-01_2024-12-31_day_mean.nc \ \
+    --zenodo_record_url https://zenodo.org/records/15741854
+
+Download SAMeT mean temperature from CPTEC/INPE::
+
+    cube4health run --module eclimpr download-cptec -h
+
+    # SAMeT: daily mean temperature
+    cube4health run --module eclimpr download-cptec \
+    --output_dir /user/Download/data_cptec \
+    --folder_name temperature \
+    --product SAMeT \
+    --period 2024-09-01 2024-12-31 \
+    --aggregation mean
+
+
+Process maximum temperature by epidemiological week and by month, using the built-in Northeast study area (``north`` and ``northeast`` are available) and a year range::
+
+    cube4health run --module eclimpr process-indicator \
+    --type_indicator temp_era5land \
+    --spatial_aggregation epiweek month \
+    --main_dir /user/Download/data_era5/temperature/max \
+    --output_dir /user/Download/data/indicators \
+    --folder_name NE \
+    --shapefile_path northeast \
+    --variable_name 2m_temperature \
+    --years 2024-2025 \
+    --aggregation_type max
+
+Relative humidity requires two variables (mean temperature and dewpoint)::
+
+    cube4health run --module eclimpr process-indicator \
+    --type_indicator humidity_era5land \
+    --spatial_aggregation epiweek month \
+    --main_dir /user/Download/data_era5/temperature/mean \
+    --output_dir /user/Download/data/indicators \
+    --folder_name NO \
+    --shapefile_path north \
+    --variable_name 2m_temperature 2m_dewpoint_temperature \
+    --years 2024-2025
+
+For CPTEC/INPE data, only temperature (``temp_cptec``) and precipitation (``precip_cptec``) type indicators are available.
+
+cube4health run --module eclimpr process-indicator \
+    --type_indicator precip_cptec \
+    --spatial_aggregation epiweek month \
+    --main_dir /user/Download/data_cptec/precipitation \
+    --output_dir /user/Download/data/indicators \
+    --folder_name NE \
+    --shapefile_path northeast \
+    --variable_name rdp \
+    --years 2024-2025 \
+    --aggregation_type all
+
+
+**Obs.:** use ``-h`` instead of ``--help`` right after ``--module eclimpr``, because ``--help`` at that position is handled by the main ``cube4health run`` command.

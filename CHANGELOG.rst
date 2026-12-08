@@ -4,6 +4,8 @@ Changelog
 (unreleased)
 ------------
 
+* ECLIMPR module added a command-line interface (``cube4health run --module eclimpr``), following the entry point adopted by the EDDPR module, with subcommands for data download (ERA5-Land (Copernicus), ERA5-Land (Zenodo) and CPTEC/INPE), shapefile standardization, indicator processing and publication in PostgreSQL/PostGIS, GeoServer and STAC.
+* Add Jupyter Notebooks with examples of the ECLIMPR module using the command-line interface and the Python functions.
 * Fix RasterIO error in get_raster_info function.
 * Remove extra dependencies from pyproject.toml. Starting from version 6, timezonefinder no longer provides optional extras, including the pytz extra.
 * Fix invalid value encountered in division ndvi = (NIR - Red)/(NIR + Red) in EDDPR module.
