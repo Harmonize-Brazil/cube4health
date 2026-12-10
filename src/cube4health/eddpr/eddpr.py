@@ -691,6 +691,7 @@ def process_flights(flights_path,collections_template,catalog_path,prefix_geoser
     bad_files = []    
     print('Processing flights...')
     for path in flights_path:
+        print(path)
         mission = '_'.join([os.path.basename(Path(path).parent)[:-4], os.path.basename(Path(path))])
 
         # Processing RGB images:
